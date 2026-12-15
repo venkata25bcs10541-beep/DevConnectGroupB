@@ -14,14 +14,10 @@ public class Project {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long projectId;
 
-    @Column(
-            name = "title",
-            nullable = false)
+    @Column(name = "title", nullable = false)
     private String title;
 
-    @Column(
-            name = "description",
-            nullable = false)
+    @Column(name = "description", nullable = false, length = 4000)
     private String description;
 
     @Enumerated(EnumType.STRING)
@@ -32,6 +28,14 @@ public class Project {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", nullable = false)
     private Developer owner;
+
+    // Skills required / used by the project (enables skill-based project search).
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "project_skills",
+            joinColumns = @JoinColumn(name = "project_id"),
+            inverseJoinColumns = @JoinColumn(name = "skill_id"))
+    private List<Skill> skills = new ArrayList<>();
 
     @OneToMany(mappedBy = "project", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<ProjectMember> members = new ArrayList<>();
@@ -55,19 +59,28 @@ public class Project {
 
     public Project() {} // No Arg Constructor required by Spring JPA
 
-    public Developer getOwner() {
-        return owner;
+    public Long getProjectId() { return projectId; }
+
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+
+    public ProjectStatus getStatus() { return status; }
+    public void setStatus(ProjectStatus status) { this.status = status; }
+
+    public Developer getOwner() { return owner; }
+    public void setOwner(Developer owner) { this.owner = owner; }
+
+    public List<Skill> getSkills() { return skills; }
+    public void setSkills(List<Skill> skills) {
+        this.skills = skills == null ? new ArrayList<>() : new ArrayList<>(skills);
     }
 
-    public void setOwner(Developer owner) {
-        this.owner = owner;
-    }
+    public List<ProjectMember> getMembers() { return members; }
+    public void setMembers(List<ProjectMember> members) { this.members = members; }
 
-    public List<ProjectMember> getMembers() {
-        return members;
-    }
-
-    public void setMembers(List<ProjectMember> members) {
-        this.members = members;
-    }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
 }

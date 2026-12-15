@@ -2,6 +2,8 @@ package com.devconnect.DevConnect.dto.developer;
 
 import jakarta.validation.constraints.*;
 
+import java.util.List;
+
 public class CreateDeveloperRequestDTO {
 
     @NotBlank(message = "Name is required and must not be blank")
@@ -14,8 +16,8 @@ public class CreateDeveloperRequestDTO {
 
     @NotBlank(message = "Phone Number is required and must not be blank")
     @Pattern(
-            regexp = "",
-            message = ""
+            regexp = "^\\+?[0-9]{10,15}$",
+            message = "Phone number must be 10-15 digits, optionally starting with +"
     )
     private String phoneNumber;
 
@@ -42,6 +44,17 @@ public class CreateDeveloperRequestDTO {
 
     @Size(max = 255, message = "LinkedIn URL must not exceed 255 characters")
     private String linkedInUrl;
+
+    @Size(max = 100, message = "City must not exceed 100 characters")
+    private String city;
+
+    /** Skill names. Unknown names are created on the fly; null/absent means no skills. */
+    private List<@NotBlank @Size(max = 100) String> skills;
+
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
+    public List<String> getSkills() { return skills; }
+    public void setSkills(List<String> skills) { this.skills = skills; }
 
     // -------------------------------------------------------------------------
     // Constructors
